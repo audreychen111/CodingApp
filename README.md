@@ -38,3 +38,40 @@ npm run dev
 ```
 
 4. Open http://localhost:3000. If it says "Backend status: ok", you're set.
+
+## Loading the question bank
+
+Download the sheet as .xlsx (File → Download → Microsoft Excel), then from `backend`:
+
+```bash
+python manage.py import_questions "Coding App Question Bank.xlsx" --sheet Advanced --course advanced
+```
+
+- `--dry-run` checks the file without saving. If any row has a problem, nothing is imported.
+- Re-running updates questions in place and keeps Elo ratings once students have answered.
+- `frq` rows are skipped; add code test cases in the admin.
+
+## Tests
+
+```bash
+python manage.py test core
+```
+
+## API
+
+All endpoints except register and login need `Authorization: Token <token>`.
+
+| Method | URL | Body | Returns |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register/` | `{username, password}` | `{token, user}` |
+| POST | `/api/auth/login/` | `{username, password}` | `{token, user}` |
+| POST | `/api/auth/logout/` | | 204 |
+| GET | `/api/auth/me/` | | `{id, username}` |
+| GET | `/api/courses/` | | courses with skills |
+| GET | `/api/courses/<id>/progress/` | | level, mastery, answer count per skill |
+| GET | `/api/courses/<id>/placement/` | | placement status + next question |
+| POST | `/api/courses/<id>/placement/` | `{question_id, answer, passed?, seconds_taken?}` | result, status + next question |
+| GET | `/api/skills/<id>/next/` | | next practice question |
+| POST | `/api/answers/` | `{question_id, answer, passed?, seconds_taken?}` | `correct`, `correct_answer`, skill progress |
+
+`answer` is the letter for mcq and the text for fill-in. Code questions run in the browser (Pyodide); send `passed: true/false`.
