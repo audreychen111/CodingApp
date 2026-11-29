@@ -85,8 +85,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# SSL for Neon only, so tests can use a local sqlite:/// URL
 DATABASES = {
-    "default": dj_database_url.config(conn_max_age=0, ssl_require=True)
+    "default": dj_database_url.config(
+        conn_max_age=0, ssl_require=os.environ.get("DATABASE_URL", "").startswith("postgres"))
 }
 DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
